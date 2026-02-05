@@ -1,0 +1,403 @@
+%%
+%% This is file `betterterminal.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% betterterminal.dtx  (with options: `package')
+%% 
+%% This is a generated file.
+%% 
+%% Copyright (C) 2026 by Sergio Martinez-Losa
+%% 
+%% This file may be distributed and/or modified under the
+%% conditions of the LaTeX Project Public License, either
+%% version 1.3c of this license or (at your option) any later
+%% version. The latest version of this license is in:
+%% 
+%%    http://www.latex-project.org/lppl.txt
+%% 
+%% and version 1.3c or later is part of all distributions of
+%% LaTeX version 2005/12/01 or later.
+%% 
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{betterterminal}[2026/02/04 Advanced Premium]
+
+\RequirePackage{tikz}
+\RequirePackage{xcolor}
+\RequirePackage{listings}
+\RequirePackage{xparse}
+\RequirePackage{calc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage{inconsolata}
+\RequirePackage{graphicx}
+
+\usetikzlibrary{calc,shadows.blur,positioning}
+
+%% Color Definitions
+\definecolor{macTitleBar}{HTML}{3D3D3D}
+\definecolor{macTermBg}{HTML}{1E1E1E}
+\definecolor{macTermText}{HTML}{CCCCCC}
+\definecolor{macBtnClose}{HTML}{FF5F56}
+\definecolor{macBtnMinimize}{HTML}{FFBD2E}
+\definecolor{macBtnMaximize}{HTML}{27C93F}
+
+\definecolor{macLightTitleBar}{HTML}{E8E8E8}
+\definecolor{macLightTermBg}{HTML}{FFFFFF}
+\definecolor{macLightTermText}{HTML}{000000}
+\definecolor{macLightTitleText}{HTML}{4D4D4D}
+
+\definecolor{linuxTitleBar}{HTML}{303030}
+\definecolor{linuxTermBg}{HTML}{300A24}
+\definecolor{linuxTermText}{HTML}{FFFFFF}
+\definecolor{linuxBtnClose}{HTML}{F46067}
+\definecolor{linuxBtnMinMax}{HTML}{505050}
+
+\definecolor{termComment}{HTML}{6A9955}
+\definecolor{termKeyword}{HTML}{569CD6}
+\definecolor{termString}{HTML}{CE9178}
+\definecolor{termNumber}{HTML}{B5CEA8}
+\definecolor{termVar}{HTML}{9CDCFE}
+
+\definecolor{termPromptGreen}{HTML}{4EC9B0}
+\definecolor{termPromptBlue}{HTML}{569CD6}
+
+%% Default Listings Style
+\lstdefinestyle{terminalstyle}{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    breakatwhitespace=false,
+    showstringspaces=false,
+    keepspaces=true,
+    columns=fullflexible,
+    frame=none,
+    commentstyle=\color{termComment},
+    keywordstyle=\color{termKeyword},
+    stringstyle=\color{termString},
+    numberstyle=\color{termNumber},
+    identifierstyle=\color{termVar},
+}
+
+%% Internal Variables
+\newlength{\term@width}
+\newlength{\term@titleheight}
+\newlength{\term@paddingx}
+\newlength{\term@paddingy}
+\newlength{\term@borderradius}
+\newlength{\term@buttonsize}
+\newlength{\term@buttongap}
+\newlength{\term@buttonradius}
+\newlength{\term@contentheight}
+\newlength{\term@totalheight}
+\newlength{\term@tmpdepth}
+\newlength{\term@paddingxright}
+\newlength{\term@paddingtop}
+\newlength{\term@paddingbottom}
+
+\setlength{\term@titleheight}{28pt}
+\setlength{\term@paddingx}{12pt}
+\setlength{\term@paddingy}{10pt}
+\setlength{\term@borderradius}{8pt}
+\setlength{\term@buttonsize}{12pt}
+\setlength{\term@buttongap}{8pt}
+
+\newsavebox{\term@contentbox}
+
+\pgfkeys{
+    /terminal/.is family,
+    /terminal/width/.store in=\term@v@width,
+    /terminal/height/.store in=\term@v@height,
+    /terminal/fontsize/.store in=\term@v@font,
+    /terminal/titlesize/.store in=\term@v@titlesize,
+    /terminal/titlecolor/.store in=\term@v@titlecolor,
+    /terminal/bordercolor/.store in=\term@v@bordercolor,
+    /terminal/language/.store in=\term@v@lang,
+    /terminal/bgcolor/.store in=\term@v@bg,
+    /terminal/headercolor/.store in=\term@v@head,
+    /terminal/lststyle/.store in=\term@v@lststyle,
+    /terminal/tikzoverlay/.store in=\term@v@overlay,
+    /terminal/titleheight/.store in=\term@v@titleheight,
+    /terminal/topcodemargin/.store in=\term@v@topcodemargin,
+    /terminal/bottomcodemargin/.store in=\term@v@bottomcodemargin,
+    /terminal/leftcodemargin/.store in=\term@v@leftcodemargin,
+    /terminal/rightcodemargin/.store in=\term@v@rightcodemargin,
+    /terminal/buttonradius/.store in=\term@v@buttonradius,
+    /terminal/buttongap/.store in=\term@v@buttongap,
+}
+
+\newcommand{\term@reset@params}{%
+    \def\term@v@width{\dimexpr\linewidth-17pt\relax}%
+    \def\term@v@height{}%
+    \def\term@v@font{\small}%
+    \def\term@v@titlesize{\small}%
+    \def\term@v@titlecolor{}%
+    \def\term@v@bordercolor{}%
+    \def\term@v@lang{}%
+    \def\term@v@bg{}%
+    \def\term@v@head{}%
+    \def\term@v@lststyle{terminalstyle}%
+    \def\term@v@overlay{}%
+    \def\term@v@titleheight{}%
+    \def\term@v@topcodemargin{}%
+    \def\term@v@bottomcodemargin{}%
+    \def\term@v@leftcodemargin{}%
+    \def\term@v@rightcodemargin{}%
+    \def\term@v@buttonradius{}%
+    \def\term@v@buttongap{}%
+}
+
+\NewDocumentCommand{\MacTerminal}{O{} O{Terminal} m}{%
+    \begingroup
+    \term@reset@params
+    \pgfkeys{/terminal/.cd,#1}%
+    \setlength{\term@width}{\term@v@width}%
+    \ifx\term@v@titleheight\empty
+        \setlength{\term@titleheight}{28pt}%
+    \else
+        \setlength{\term@titleheight}{\term@v@titleheight}%
+    \fi
+    \ifx\term@v@leftcodemargin\empty
+        \setlength{\term@paddingx}{12pt}%
+    \else
+        \setlength{\term@paddingx}{\term@v@leftcodemargin}%
+    \fi
+
+    \ifx\term@v@rightcodemargin\empty
+        \setlength{\term@paddingxright}{12pt}%
+    \else
+        \setlength{\term@paddingxright}{\term@v@rightcodemargin}%
+    \fi
+
+    \ifx\term@v@topcodemargin\empty
+        \setlength{\term@paddingtop}{10pt}%
+    \else
+        \setlength{\term@paddingtop}{\term@v@topcodemargin}%
+    \fi
+
+    \ifx\term@v@bottomcodemargin\empty
+        \setlength{\term@paddingbottom}{10pt}%
+    \else
+        \setlength{\term@paddingbottom}{\term@v@bottomcodemargin}%
+    \fi
+    % Scale button size and gap with titleheight
+    \setlength{\term@buttonsize}{0.42\term@titleheight}%
+    \ifx\term@v@buttongap\empty
+        \setlength{\term@buttongap}{0.28\term@titleheight}%
+    \else
+        \setlength{\term@buttongap}{\term@v@buttongap}%
+    \fi
+    % Set button radius (default to half of buttonsize)
+    \ifx\term@v@buttonradius\empty
+        \setlength{\term@buttonradius}{0.5\term@buttonsize}%
+    \else
+        \setlength{\term@buttonradius}{\term@v@buttonradius}%
+    \fi
+    \begin{lrbox}{\term@contentbox}%
+        \begin{minipage}[t]{\dimexpr\term@width-\term@paddingx-\term@paddingxright\relax}%
+            \color{macTermText}%
+            \lstinputlisting[style=\term@v@lststyle, language=\term@v@lang, basicstyle=\ttfamily\term@v@font\color{macTermText}]{#3}%
+        \end{minipage}%
+    \end{lrbox}%
+    \settoheight{\term@contentheight}{\usebox{\term@contentbox}}%
+    \settodepth{\term@tmpdepth}{\usebox{\term@contentbox}}%
+    \addtolength{\term@contentheight}{\term@tmpdepth}%
+    \ifx\term@v@height\empty
+        \setlength{\term@totalheight}{\dimexpr\term@titleheight+\term@contentheight+\term@paddingtop+\term@paddingbottom\relax}%
+    \else
+        \setlength{\term@totalheight}{\term@v@height}%
+    \fi
+    \def\term@r@head{\ifx\term@v@head\empty macTitleBar\else\term@v@head\fi}%
+    \def\term@r@bg{\ifx\term@v@bg\empty macTermBg\else\term@v@bg\fi}%
+    \def\term@r@tc{\ifx\term@v@titlecolor\empty white\else\term@v@titlecolor\fi}%
+    \def\term@r@bc{\ifx\term@v@bordercolor\empty\term@r@head\else\term@v@bordercolor\fi}%
+    \begin{tikzpicture}[outer sep=0pt]
+        \fill[\term@r@bg, rounded corners=\term@borderradius] (0, 0) rectangle (\term@width, \term@totalheight);
+        \draw[\term@r@bc, rounded corners=\term@borderradius, line width=0.5pt] (0, 0) rectangle (\term@width, \term@totalheight);
+        \fill[\term@r@head, rounded corners=\term@borderradius]
+            (0, \term@totalheight-\term@titleheight) rectangle (\term@width, \term@totalheight);
+        \fill[\term@r@head]
+            (0, \term@totalheight-\term@titleheight) rectangle (\term@width, \term@totalheight-\term@borderradius);
+        \fill[macBtnClose] (14pt, \term@totalheight-\term@titleheight/2) circle (\term@buttonradius);
+        \fill[macBtnMinimize] (14pt+\term@buttonsize+\term@buttongap, \term@totalheight-\term@titleheight/2) circle (\term@buttonradius);
+        \fill[macBtnMaximize] (14pt+2*\term@buttonsize+2*\term@buttongap, \term@totalheight-\term@titleheight/2) circle (\term@buttonradius);
+        \node[anchor=center, text=\term@r@tc, font=\sffamily\term@v@titlesize]
+            at (\term@width/2, \term@totalheight-\term@titleheight/2) {#2};
+        \node[anchor=north west, inner sep=0pt]
+            at (\term@paddingx, \term@totalheight-\term@titleheight-\term@paddingtop)
+            {\usebox{\term@contentbox}};
+        \ifx\term@v@overlay\empty\else
+            \node at (\term@width/2, \term@totalheight/2) {\term@v@overlay};
+        \fi
+    \end{tikzpicture}%
+    \endgroup
+}
+
+\NewDocumentCommand{\MacTerminalLight}{O{} O{Terminal} m}{%
+    \begingroup
+    \term@reset@params
+    \pgfkeys{/terminal/.cd,#1}%
+    \setlength{\term@width}{\term@v@width}%
+    \ifx\term@v@titleheight\empty
+        \setlength{\term@titleheight}{28pt}%
+    \else
+        \setlength{\term@titleheight}{\term@v@titleheight}%
+    \fi
+    \ifx\term@v@leftcodemargin\empty
+        \setlength{\term@paddingx}{12pt}%
+    \else
+        \setlength{\term@paddingx}{\term@v@leftcodemargin}%
+    \fi
+
+    \ifx\term@v@rightcodemargin\empty
+        \setlength{\term@paddingxright}{12pt}%
+    \else
+        \setlength{\term@paddingxright}{\term@v@rightcodemargin}%
+    \fi
+
+    \ifx\term@v@topcodemargin\empty
+        \setlength{\term@paddingtop}{10pt}%
+    \else
+        \setlength{\term@paddingtop}{\term@v@topcodemargin}%
+    \fi
+
+    \ifx\term@v@bottomcodemargin\empty
+        \setlength{\term@paddingbottom}{10pt}%
+    \else
+        \setlength{\term@paddingbottom}{\term@v@bottomcodemargin}%
+    \fi
+    % Scale button size and gap with titleheight
+    \setlength{\term@buttonsize}{0.42\term@titleheight}%
+    \ifx\term@v@buttongap\empty
+        \setlength{\term@buttongap}{0.28\term@titleheight}%
+    \else
+        \setlength{\term@buttongap}{\term@v@buttongap}%
+    \fi
+    % Set button radius (default to half of buttonsize)
+    \ifx\term@v@buttonradius\empty
+        \setlength{\term@buttonradius}{0.5\term@buttonsize}%
+    \else
+        \setlength{\term@buttonradius}{\term@v@buttonradius}%
+    \fi
+    \begin{lrbox}{\term@contentbox}%
+        \begin{minipage}[t]{\dimexpr\term@width-\term@paddingx-\term@paddingxright\relax}%
+            \color{macLightTermText}%
+            \lstinputlisting[style=\term@v@lststyle, language=\term@v@lang, basicstyle=\ttfamily\term@v@font\color{macLightTermText}]{#3}%
+        \end{minipage}%
+    \end{lrbox}%
+    \settoheight{\term@contentheight}{\usebox{\term@contentbox}}%
+    \settodepth{\term@tmpdepth}{\usebox{\term@contentbox}}%
+    \addtolength{\term@contentheight}{\term@tmpdepth}%
+    \ifx\term@v@height\empty
+        \setlength{\term@totalheight}{\dimexpr\term@titleheight+\term@contentheight+\term@paddingtop+\term@paddingbottom\relax}%
+    \else
+        \setlength{\term@totalheight}{\term@v@height}%
+    \fi
+    \def\term@r@head{\ifx\term@v@head\empty macLightTitleBar\else\term@v@head\fi}%
+    \def\term@r@bg{\ifx\term@v@bg\empty macLightTermBg\else\term@v@bg\fi}%
+    \def\term@r@tc{\ifx\term@v@titlecolor\empty macLightTitleText\else\term@v@titlecolor\fi}%
+    \def\term@r@bc{\ifx\term@v@bordercolor\empty black!20\else\term@v@bordercolor\fi}%
+    \begin{tikzpicture}[outer sep=0pt]
+        \fill[\term@r@bg, rounded corners=\term@borderradius] (0, 0) rectangle (\term@width, \term@totalheight);
+        \draw[\term@r@bc, rounded corners=\term@borderradius, line width=0.5pt] (0, 0) rectangle (\term@width, \term@totalheight);
+        \fill[\term@r@head, rounded corners=\term@borderradius] (0, \term@totalheight-\term@titleheight) rectangle (\term@width, \term@totalheight);
+        \fill[\term@r@head] (0, \term@totalheight-\term@titleheight) rectangle (\term@width, \term@totalheight-\term@borderradius);
+        \draw[\term@r@bc, line width=0.5pt] (0, \term@totalheight-\term@titleheight) -- (\term@width, \term@totalheight-\term@titleheight);
+        \fill[macBtnClose] (14pt, \term@totalheight-\term@titleheight/2) circle (\term@buttonradius);
+        \fill[macBtnMinimize] (14pt+\term@buttonsize+\term@buttongap, \term@totalheight-\term@titleheight/2) circle (\term@buttonradius);
+        \fill[macBtnMaximize] (14pt+2*\term@buttonsize+2*\term@buttongap, \term@totalheight-\term@titleheight/2) circle (\term@buttonradius);
+        \node[anchor=center, text=\term@r@tc, font=\sffamily\term@v@titlesize] at (\term@width/2, \term@totalheight-\term@titleheight/2) {#2};
+        \node[anchor=north west, inner sep=0pt] at (\term@paddingx, \term@totalheight-\term@titleheight-\term@paddingtop) {\usebox{\term@contentbox}};
+        \ifx\term@v@overlay\empty\else
+            \node at (\term@width/2, \term@totalheight/2) {\term@v@overlay};
+        \fi
+    \end{tikzpicture}%
+    \endgroup
+}
+
+\NewDocumentCommand{\LinuxTerminal}{O{} O{Terminal} m}{%
+    \begingroup
+    \term@reset@params
+    \pgfkeys{/terminal/.cd,#1}%
+    \setlength{\term@width}{\term@v@width}%
+    \ifx\term@v@titleheight\empty
+        \setlength{\term@titleheight}{28pt}%
+    \else
+        \setlength{\term@titleheight}{\term@v@titleheight}%
+    \fi
+    \ifx\term@v@leftcodemargin\empty
+        \setlength{\term@paddingx}{12pt}%
+    \else
+        \setlength{\term@paddingx}{\term@v@leftcodemargin}%
+    \fi
+
+    \ifx\term@v@rightcodemargin\empty
+        \setlength{\term@paddingxright}{12pt}%
+    \else
+        \setlength{\term@paddingxright}{\term@v@rightcodemargin}%
+    \fi
+
+    \ifx\term@v@topcodemargin\empty
+        \setlength{\term@paddingtop}{10pt}%
+    \else
+        \setlength{\term@paddingtop}{\term@v@topcodemargin}%
+    \fi
+
+    \ifx\term@v@bottomcodemargin\empty
+        \setlength{\term@paddingbottom}{10pt}%
+    \else
+        \setlength{\term@paddingbottom}{\term@v@bottomcodemargin}%
+    \fi
+    % Scale button size and gap with titleheight
+    \setlength{\term@buttonsize}{0.42\term@titleheight}%
+    \ifx\term@v@buttongap\empty
+        \setlength{\term@buttongap}{0.28\term@titleheight}%
+    \else
+        \setlength{\term@buttongap}{\term@v@buttongap}%
+    \fi
+    % Set button radius (default to half of buttonsize)
+    \ifx\term@v@buttonradius\empty
+        \setlength{\term@buttonradius}{0.5\term@buttonsize}%
+    \else
+        \setlength{\term@buttonradius}{\term@v@buttonradius}%
+    \fi
+    \begin{lrbox}{\term@contentbox}%
+        \begin{minipage}[t]{\dimexpr\term@width-\term@paddingx-\term@paddingxright\relax}%
+            \color{linuxTermText}%
+            \lstinputlisting[style=\term@v@lststyle, language=\term@v@lang, basicstyle=\ttfamily\term@v@font\color{white}]{#3}%
+        \end{minipage}%
+    \end{lrbox}%
+    \settoheight{\term@contentheight}{\usebox{\term@contentbox}}%
+    \settodepth{\term@tmpdepth}{\usebox{\term@contentbox}}%
+    \addtolength{\term@contentheight}{\term@tmpdepth}%
+    \ifx\term@v@height\empty
+        \setlength{\term@totalheight}{\dimexpr\term@titleheight+\term@contentheight+\term@paddingtop+\term@paddingbottom\relax}%
+    \else
+        \setlength{\term@totalheight}{\term@v@height}%
+    \fi
+    \def\term@r@head{\ifx\term@v@head\empty linuxTitleBar\else\term@v@head\fi}%
+    \def\term@r@bg{\ifx\term@v@bg\empty linuxTermBg\else\term@v@bg\fi}%
+    \def\term@r@tc{\ifx\term@v@titlecolor\empty white\else\term@v@titlecolor\fi}%
+    \def\term@r@bc{\ifx\term@v@bordercolor\empty\term@r@head\else\term@v@bordercolor\fi}%
+    \begin{tikzpicture}[outer sep=0pt]
+        \fill[\term@r@bg, rounded corners=\term@borderradius] (0, 0) rectangle (\term@width, \term@totalheight);
+        \draw[\term@r@bc, rounded corners=\term@borderradius, line width=0.5pt] (0, 0) rectangle (\term@width, \term@totalheight);
+        \fill[\term@r@head, rounded corners=\term@borderradius] (0, \term@totalheight-\term@titleheight) rectangle (\term@width, \term@totalheight);
+        \fill[\term@r@head] (0, \term@totalheight-\term@titleheight) rectangle (\term@width, \term@totalheight-\term@borderradius);
+        \node[anchor=center, text=\term@r@tc, font=\sffamily\term@v@titlesize] at (\term@width/2, \term@totalheight-\term@titleheight/2) {#2};
+        \fill[linuxBtnMinMax] (\term@width-14pt-2*\term@buttonsize-2*\term@buttongap, \term@totalheight-\term@titleheight/2) circle (\term@buttonradius);
+        \fill[linuxBtnMinMax] (\term@width-14pt-\term@buttonsize-\term@buttongap, \term@totalheight-\term@titleheight/2) circle (\term@buttonradius);
+        \fill[linuxBtnClose] (\term@width-14pt, \term@totalheight-\term@titleheight/2) circle (\term@buttonradius);
+        \node[anchor=north west, inner sep=0pt] at (\term@paddingx, \term@totalheight-\term@titleheight-\term@paddingtop) {\usebox{\term@contentbox}};
+        \ifx\term@v@overlay\empty\else
+            \node at (\term@width/2, \term@totalheight/2) {\term@v@overlay};
+        \fi
+    \end{tikzpicture}%
+    \endgroup
+}
+
+\NewDocumentCommand{\TerminalOverlay}{m}{%
+    \tikz[baseline=(current bounding box.center)]{#1}%
+}
+\endinput
+%%
+%% End of file `betterterminal.sty'.

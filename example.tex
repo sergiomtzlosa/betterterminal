@@ -1,0 +1,250 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage{betterterminal}
+\usepackage{lipsum}
+\usepackage{geometry}
+\geometry{margin=1in}
+
+\begin{document}
+
+\title{Better Terminal - Configuration Showcase}
+\author{Sergio Martinez-Losa}
+\date{\today}
+\maketitle
+
+\section*{1. The "Retro Matrix" Style}
+A high-contrast, dark-green monochromatic look.
+
+\vspace{1em}
+\MacTerminal[%
+    width=0.85\linewidth,
+    bgcolor=black,
+    headercolor=green!20!black,
+    bordercolor=green!50!black,
+    titlecolor=green,
+    titlesize=\bfseries\tiny,
+    fontsize=\scriptsize,
+    tikzoverlay={\tikz \node[draw=green, fill=green!10, rounded corners, inner sep=2pt, font=\tiny\ttfamily] {\color{green!20!black}SECURE};}
+][System Kernel - Access Restricted]{code/install-unix.bash}
+
+\vspace{2em}
+
+\section*{2. The "Modern Minimalist" (Light)}
+A clean, airy setup using the Light theme with subtle branding.
+
+\vspace{1em}
+\MacTerminalLight[%
+    width=0.8\linewidth,
+    bordercolor=blue!20,
+    titlecolor=blue!60!black,
+    fontsize=\footnotesize,
+    tikzoverlay={\tikz \node[opacity=0.3] {\scalebox{2}{\color{blue!20}\bfseries CONFIDENTIAL}};}
+][clean-script.sh]{code/install-unix.bash}
+
+\vspace{2em}
+
+\section*{3. The "Corporate Brand" Style}
+Custom brand colors (Deep Purple and Gold) with a fixed height.
+
+\vspace{1em}
+\LinuxTerminal[%
+    width=0.95\linewidth,
+    height=120pt,
+    bgcolor=black!85!purple,
+    headercolor=purple!40!black,
+    bordercolor=orange!70!black,
+    titlecolor=orange,
+    titlesize=\small\scshape,
+    language=bash
+][Company Internal Deployment]{code/install-unix.bash}
+
+\vspace{2em}
+
+\section*{4. The "Critical Error" Alert}
+Using the terminal as a stylized alert box.
+
+\vspace{1em}
+\MacTerminal[%
+    width=0.7\linewidth,
+    bgcolor=red!5!black,
+    headercolor=red!60!black,
+    bordercolor=red,
+    titlecolor=white,
+    titlesize=\bfseries,
+    tikzoverlay={\tikz \node[fill=red, circle, text=white, font=\bfseries\Large] {!};}
+][CRITICAL\_SYSTEM\_FAILURE.log]{code/install-unix.bash}
+
+
+\section*{5. Exhaustive Parameter Showcase}
+Demonstrating every available configuration key in a single terminal window.
+
+\vspace{1em}
+\MacTerminal[%
+    width=0.9\linewidth,
+    height=150pt,
+    bgcolor=blue!5!black,
+    headercolor=blue!40!black,
+    bordercolor=cyan,
+    titlecolor=yellow,
+    fontsize=\scriptsize,
+    titlesize=\large\itshape,
+    language=bash,
+    lststyle=terminalstyle,
+    tikzoverlay={\tikz \node[draw=yellow, fill=yellow!20, opacity=0.8, rotate=30] {EXHAUSTIVE};}
+][Fully Configured Terminal]{code/install-unix.bash}
+
+\vspace{2em}
+
+\vspace{2em}
+
+\section*{6. Default Settings (for comparison)}
+This uses the default title bar height and margins.
+
+\vspace{1em}
+\MacTerminal[width=0.85\linewidth][Default Terminal]{code/install-unix.bash}
+
+\vspace{2em}
+
+\section*{7. Custom Title Bar Height}
+Demonstrating a taller title bar (40pt instead of default 28pt).
+
+\vspace{1em}
+\MacTerminal[%
+    width=0.85\linewidth,
+    titleheight=40pt
+][Taller Title Bar]{code/install-unix.bash}
+
+\vspace{2em}
+
+\section*{8. Custom Code Margins}
+Demonstrating custom margins around the code:
+\begin{itemize}
+    \item Top margin: 20pt
+    \item Bottom margin: 20pt
+    \item Left margin: 30pt
+    \item Right margin: 30pt
+\end{itemize}
+
+\vspace{1em}
+\MacTerminal[%
+    width=0.85\linewidth,
+    topcodemargin=20pt,
+    bottomcodemargin=20pt,
+    leftcodemargin=30pt,
+    rightcodemargin=30pt
+][Custom Margins]{code/install-unix.bash}
+
+\vspace{2em}
+
+\section*{9. Combined: Custom Title Height and Margins}
+A terminal with both a taller title bar (50pt) and asymmetric margins.
+
+\vspace{1em}
+\MacTerminal[%
+    width=0.85\linewidth,
+    titleheight=50pt,
+    topcodemargin=25pt,
+    bottomcodemargin=15pt,
+    leftcodemargin=40pt,
+    rightcodemargin=10pt
+][Custom Everything]{code/install-unix.bash}
+
+\vspace{2em}
+
+\section*{10. Light Theme with Custom Parameters}
+Works with all terminal styles!
+
+\vspace{1em}
+\MacTerminalLight[%
+    width=0.85\linewidth,
+    titleheight=35pt,
+    topcodemargin=15pt,
+    bottomcodemargin=15pt,
+    leftcodemargin=25pt,
+    rightcodemargin=25pt
+][Light Terminal]{code/install-unix.bash}
+
+\vspace{2em}
+
+\section*{11. Linux Terminal with Custom Parameters}
+Also works with Linux style!
+
+\vspace{1em}
+\LinuxTerminal[%
+    width=0.85\linewidth,
+    titleheight=32pt,
+    topcodemargin=12pt,
+    bottomcodemargin=12pt,
+    leftcodemargin=20pt,
+    rightcodemargin=20pt
+][Linux Terminal]{code/install-unix.bash}
+
+\vspace{2em}
+
+\section*{12. Custom Button Radius}
+Demonstrating independent control of the top bar button radius.
+
+\vspace{1em}
+\MacTerminal[%
+    width=0.85\linewidth,
+    titleheight=35pt,
+    buttonradius=4pt
+][Small Square-ish Buttons]{code/install-unix.bash}
+
+\vspace{2em}
+
+\vspace{2em}
+
+\section*{13. Custom Button Separation}
+Demonstrating independent control of the top bar button separation (gap).
+
+\vspace{1em}
+\MacTerminal[%
+    width=0.85\linewidth,
+    titleheight=35pt,
+    buttongap=15pt
+][Large Button Gap]{code/install-unix.bash}
+
+\vspace{2em}
+
+\vspace{2em}
+
+\section*{14. Custom Border Width}
+Demonstrating independent control of the window border width.
+
+\vspace{1em}
+\MacTerminal[%
+    width=0.85\linewidth,
+    borderwidth=3pt,
+    bordercolor=red!50!black
+][Thick Borders]{code/install-unix.bash}
+
+\vspace{2em}
+
+\section*{15. The "Ultimate Showcase"}
+Demonstrating EVERY single available input parameter in one command.
+
+\vspace{1em}
+\MacTerminal[%
+    width=0.98\linewidth,
+    height=200pt,
+    fontsize=\small,
+    titlesize=\large\bfseries,
+    titlecolor=yellow,
+    bordercolor=cyan,
+    borderwidth=2pt,
+    language=bash,
+    bgcolor=black!90!blue,
+    headercolor=blue!30!black,
+    lststyle=terminalstyle,
+    tikzoverlay={\tikz \node[draw=red, fill=red!20, opacity=0.7, rotate=-10, font=\bfseries] {ALL PARAMETERS};},
+    titleheight=45pt,
+    topcodemargin=25pt,
+    bottomcodemargin=20pt,
+    leftcodemargin=35pt,
+    rightcodemargin=15pt,
+    buttonradius=3pt,
+    buttongap=12pt
+][Ultimate Configuration Showcase]{code/install-unix.bash}
+
+\end{document}
